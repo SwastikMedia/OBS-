@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBS Overlay Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: transparent;
+      overflow: hidden;
+      width: 1920px;
+      height: 1080px;
+      font-family: 'Noto Sans Gujarati', Arial, sans-serif;
+      position: relative;
+    }
+
+    .bottom-wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    /* Destination Bar */
+    .dest-row {
+      display: flex;
+      justify-content: flex-start;
+      padding-left: 20px;
+      margin-bottom: 4px;
+    }
+    .dest-badge {
+      padding: 6px 18px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 6px 6px 0 0;
+      background: #d90429;
+      color: #ffffff;
+    }
+
+    /* Ticker Container with Left & Right Logos */
+    .ticker-container {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      background: transparent;
+    }
+
+    .side-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 6px 12px;
+      flex-shrink: 0;
+    }
+    .side-logo img {
+      max-height: 76px;
+      max-width: 140px;
+      object-fit: contain;
+    }
+
+    .bars-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ticker-bar {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 24px;
+      font-weight: 600;
+      animation: scrollLeft linear infinite;
+    }
+
+    @keyframes scrollLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Bottom Logo */
+    .bottom-logo-bar {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0;
+      background: transparent;
+    }
+    .bottom-logo-bar img {
+      max-height: 45px;
+      max-width: 240px;
+      object-fit: contain;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="bottom-wrapper">
+    <!-- Destination Bar -->
+    <div id="destRow" class="dest-row">
+      <div id="destBadge" class="dest-badge">LIVE • સુત્રાપાડા</div>
+    </div>
+
+    <!-- Main Ticker Area -->
+    <div class="ticker-container">
+      <!-- Left Logo -->
+      <div id="leftLogoBox" class="side-logo">
+        <img id="leftLogoImg" src="" alt="Left Logo" />
+      </div>
+
+      <!-- Two Independent Scroll Bars -->
+      <div class="bars-stack">
+        <div id="bar1" class="ticker-bar" style="background:#0b3954; color:#ffffff;">
+          <div id="bar1Track" class="ticker-track" style="animation-duration: 20s;">
+            સ્વસ્તિક મીડિયા એન્ડ ઈવેન્ટ્સમાં આપનું હાર્દિક સ્વાગત છે.
+          </div>
+        </div>
+        <div id="bar2" class="ticker-bar" style="background:#f77f00; color:#000000;">
+          <div id="bar2Track" class="ticker-track" style="animation-duration: 25s;">
+            લાઈવ ટેલિકાસ્ટ, LED સ્ક્રીન અને ડ્રોન શૂટ માટે સંપર્ક કરો.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Logo -->
+      <div id="rightLogoBox" class="side-logo">
+        <img id="rightLogoImg" src="" alt="Right Logo" />
+      </div>
+    </div>
+
+    <!-- Bottom Logo -->
+    <div id="bottomLogoBox" class="bottom-logo-bar">
+      <img id="bottomLogoImg" src="" alt="Bottom Logo" />
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'obs_overlay_config_v1';
+    const channel = new BroadcastChannel('obs_overlay_channel');
+
+    const defaultConfig = {
+      destShow: true,
+      destText: 'LIVE • સુત્રાપાડા',
+      destBg: '#d90429',
+      destColor: '#ffffff',
+
+      bar1Show: true,
+      bar1Text: 'સ્વસ્તિક મીડિયા એન્ડ ઈવેન્ટ્સમાં આપનું હાર્દિક સ્વાગત છે.',
+      bar1Bg: '#0b3954',
+      bar1Color: '#ffffff',
+      bar1Speed: 20,
+
+      bar2Show: true,
+      bar2Text: 'લાઈવ ટેલિકાસ્ટ, LED સ્ક્રીન અને ડ્રોન શૂટ માટે સંપર્ક કરો.',
+      bar2Bg: '#f77f00',
+      bar2Color: '#000000',
+      bar2Speed: 25,
+
+      leftLogoShow: false,
+      leftLogoUrl: '',
+      rightLogoShow: false,
+      rightLogoUrl: '',
+      bottomLogoShow: false,
+      bottomLogoUrl: ''
+    };
+
+    function applyConfig(cfg) {
+      // Destination
+      document.getElementById('destRow').classList.toggle('hidden', !cfg.destShow);
+      const destBadge = document.getElementById('destBadge');
+      destBadge.textContent = cfg.destText || '';
+      destBadge.style.background = cfg.destBg;
+      destBadge.style.color = cfg.destColor;
+
+      // Bar 1
+      const bar1 = document.getElementById('bar1');
+      const bar1Track = document.getElementById('bar1Track');
+      bar1.classList.toggle('hidden', !cfg.bar1Show);
+      bar1.style.background = cfg.bar1Bg;
+      bar1.style.color = cfg.bar1Color;
+      bar1Track.textContent = cfg.bar1Text || '';
+      bar1Track.style.animationDuration = Math.max(5, Number(cfg.bar1Speed) || 20) + 's';
+
+      // Bar 2
+      const bar2 = document.getElementById('bar2');
+      const bar2Track = document.getElementById('bar2Track');
+      bar2.classList.toggle('hidden', !cfg.bar2Show);
+      bar2.style.background = cfg.bar2Bg;
+      bar2.style.color = cfg.bar2Color;
+      bar2Track.textContent = cfg.bar2Text || '';
+      bar2Track.style.animationDuration = Math.max(5, Number(cfg.bar2Speed) || 25) + 's';
+
+      // Logos
+      const setLogo = (boxId, imgId, show, url) => {
+        const box = document.getElementById(boxId);
+        const img = document.getElementById(imgId);
+        const hasUrl = Boolean(url && url.trim() !== '');
+        box.classList.toggle('hidden', !(show && hasUrl));
+        if (hasUrl) img.src = url;
+      };
+
+      setLogo('leftLogoBox', 'leftLogoImg', cfg.leftLogoShow, cfg.leftLogoUrl);
+      setLogo('rightLogoBox', 'rightLogoImg', cfg.rightLogoShow, cfg.rightLogoUrl);
+      setLogo('bottomLogoBox', 'bottomLogoImg', cfg.bottomLogoShow, cfg.bottomLogoUrl);
+    }
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const cfg = saved ? { ...defaultConfig, ...JSON.parse(saved) } : defaultConfig;
+        applyConfig(cfg);
+      } catch (e) {
+        applyConfig(defaultConfig);
+      }
+    }
+
+    loadConfig();
+
+    channel.onmessage = (event) => {
+      if (event.data) applyConfig(event.data);
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) loadConfig();
+    });
+  </script>
+</body>
+</html>

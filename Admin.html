@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBS Overlay Admin Panel</title>
+  <style>
+    body {
+      font-family: 'Noto Sans Gujarati', Arial, sans-serif;
+      background: #121212;
+      color: #f1f1f1;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { font-size: 22px; margin-bottom: 16px; color: #ffbe0b; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      font-size: 16px;
+      margin: 0 0 12px;
+      color: #8ecae6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 10px 0 4px;
+      color: #ccc;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 34px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-save { background: #2a9d8f; color: #fff; }
+    .btn-reset { background: #e63946; color: #fff; }
+    .status {
+      margin-left: 10px;
+      font-size: 13px;
+      color: #90be6d;
+      align-self: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>OBS સ્ક્રોલિંગ ઓવરલે - એડમિન કંટ્રોલ પેનલ</h1>
+
+  <div class="grid">
+    <!-- Destination Bar -->
+    <div class="card">
+      <h2>
+        ડેસ્ટિનેશન પટ્ટી
+        <label class="toggle"><input type="checkbox" id="destShow" /> બતાવો</label>
+      </h2>
+      <label>લખાણ (Text)</label>
+      <input type="text" id="destText" />
+      <div class="row">
+        <div>
+          <label>બેકગ્રાઉન્ડ કલર</label>
+          <input type="color" id="destBg" />
+        </div>
+        <div>
+          <label>ટેક્સ્ટ કલર</label>
+          <input type="color" id="destColor" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar 1 -->
+    <div class="card">
+      <h2>
+        સ્ક્રોલ પટ્ટી ૧ (ઉપરની)
+        <label class="toggle"><input type="checkbox" id="bar1Show" /> બતાવો</label>
+      </h2>
+      <label>સ્ક્રોલ લખાણ</label>
+      <textarea id="bar1Text" rows="2"></textarea>
+      <div class="row">
+        <div>
+          <label>બેકગ્રાઉન્ડ કલર</label>
+          <input type="color" id="bar1Bg" />
+        </div>
+        <div>
+          <label>ટેક્સ્ટ કલર</label>
+          <input type="color" id="bar1Color" />
+        </div>
+      </div>
+      <label>સ્પીડ (સેકન્ડ - નાનો નંબર = ઝડપી)</label>
+      <input type="number" id="bar1Speed" min="5" max="100" />
+    </div>
+
+    <!-- Bar 2 -->
+    <div class="card">
+      <h2>
+        સ્ક્રોલ પટ્ટી ૨ (નીચેની)
+        <label class="toggle"><input type="checkbox" id="bar2Show" /> બતાવો</label>
+      </h2>
+      <label>સ્ક્રોલ લખાણ</label>
+      <textarea id="bar2Text" rows="2"></textarea>
+      <div class="row">
+        <div>
+          <label>બેકગ્રાઉન્ડ કલર</label>
+          <input type="color" id="bar2Bg" />
+        </div>
+        <div>
+          <label>ટેક્સ્ટ કલર</label>
+          <input type="color" id="bar2Color" />
+        </div>
+      </div>
+      <label>સ્પીડ (સેકન્ડ - નાનો નંબર = ઝડપી)</label>
+      <input type="number" id="bar2Speed" min="5" max="100" />
+    </div>
+
+    <!-- Logos -->
+    <div class="card">
+      <h2>
+        ડાબી બાજુનો લોગો (Left)
+        <label class="toggle"><input type="checkbox" id="leftLogoShow" /> બતાવો</label>
+      </h2>
+      <label>લોગો URL</label>
+      <input type="text" id="leftLogoUrl" placeholder="https://..." />
+      <label>અથવા ફાઈલ અપલોડ કરો</label>
+      <input type="file" id="leftLogoFile" accept="image/*" />
+    </div>
+
+    <div class="card">
+      <h2>
+        જમણી બાજુનો લોગો (Right)
+        <label class="toggle"><input type="checkbox" id="rightLogoShow" /> બતાવો</label>
+      </h2>
+      <label>લોગો URL</label>
+      <input type="text" id="rightLogoUrl" placeholder="https://..." />
+      <label>અથવા ફાઈલ અપલોડ કરો</label>
+      <input type="file" id="rightLogoFile" accept="image/*" />
+    </div>
+
+    <div class="card">
+      <h2>
+        નીચેનો લોગો (Bottom)
+        <label class="toggle"><input type="checkbox" id="bottomLogoShow" /> બતાવો</label>
+      </h2>
+      <label>લોગો URL</label>
+      <input type="text" id="bottomLogoUrl" placeholder="https://..." />
+      <label>અથવા ફાઈલ અપલોડ કરો</label>
+      <input type="file" id="bottomLogoFile" accept="image/*" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-save" id="saveBtn">સેવ અને લાઈવ અપડેટ કરો</button>
+    <button class="btn-reset" id="resetBtn">ડિફોલ્ટ સેટિંગ</button>
+    <span class="status" id="statusMsg"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'obs_overlay_config_v1';
+    const channel = new BroadcastChannel('obs_overlay_channel');
+
+    const defaultConfig = {
+      destShow: true,
+      destText: 'LIVE • સુત્રાપાડા',
+      destBg: '#d90429',
+      destColor: '#ffffff',
+
+      bar1Show: true,
+      bar1Text: 'સ્વસ્તિક મીડિયા એન્ડ ઈવેન્ટ્સમાં આપનું હાર્દિક સ્વાગત છે.',
+      bar1Bg: '#0b3954',
+      bar1Color: '#ffffff',
+      bar1Speed: 20,
+
+      bar2Show: true,
+      bar2Text: 'લાઈવ ટેલિકાસ્ટ, LED સ્ક્રીન અને ડ્રોન શૂટ માટે સંપર્ક કરો.',
+      bar2Bg: '#f77f00',
+      bar2Color: '#000000',
+      bar2Speed: 25,
+
+      leftLogoShow: false,
+      leftLogoUrl: '',
+      rightLogoShow: false,
+      rightLogoUrl: '',
+      bottomLogoShow: false,
+      bottomLogoUrl: ''
+    };
+
+    const fields = Object.keys(defaultConfig);
+
+    function setForm(cfg) {
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = Boolean(cfg[id]);
+        else el.value = cfg[id] ?? '';
+      });
+    }
+
+    function getForm() {
+      const cfg = {};
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') cfg[id] = el.checked;
+        else if (el.type === 'number') cfg[id] = Number(el.value) || 20;
+        else cfg[id] = el.value;
+      });
+      return cfg;
+    }
+
+    function saveAndSync() {
+      const cfg = getForm();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      channel.postMessage(cfg);
+      const status = document.getElementById('statusMsg');
+      status.textContent = '✓ અપડેટ થઈ ગયું!';
+      setTimeout(() => status.textContent = '', 2000);
+    }
+
+    // Handle local image upload to Base64
+    function bindFileInput(fileId, urlInputId, checkboxId) {
+      document.getElementById(fileId).addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById(urlInputId).value = reader.result;
+          document.getElementById(checkboxId).checked = true;
+          saveAndSync();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bindFileInput('leftLogoFile', 'leftLogoUrl', 'leftLogoShow');
+    bindFileInput('rightLogoFile', 'rightLogoUrl', 'rightLogoShow');
+    bindFileInput('bottomLogoFile', 'bottomLogoUrl', 'bottomLogoShow');
+
+    // Load initial config
+    const saved = localStorage.getItem(STORAGE_KEY);
+    setForm(saved ? { ...defaultConfig, ...JSON.parse(saved) } : defaultConfig);
+
+    // Live update on change
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', saveAndSync);
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', saveAndSync);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      setForm(defaultConfig);
+      saveAndSync();
+    });
+  </script>
+</body>
+</html>
